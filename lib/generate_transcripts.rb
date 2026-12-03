@@ -340,11 +340,8 @@ class TranscriptGenerator
       processed_audio_path.to_s
     ]
 
-    metal_path = "#{`brew --prefix whisper-cpp`.strip}/share/whisper-cpp"
-    env = ENV.to_h.merge("GGML_METAL_PATH_RESOURCES" => metal_path)
-
     puts "transcripts: #{label}: running whisper"
-    _, stderr, status = Open3.capture3(env, *whisper_cmd)
+    _, stderr, status = Open3.capture3(*whisper_cmd)
     unless status.success?
       warn "transcripts: #{label}: whisper failed: #{stderr}"
       return false
