@@ -16,7 +16,7 @@ Published author (Git in Practice), writer and frequent speaker (50+ talks) on e
 
 ### Experience
 
-#### [Administrate](https://www.getadministrate.com) - CTPO (2025 - Present)
+#### [Administrate](https://www.getadministrate.com) - CTPO (2025 – Present) and Board Member (2026 – Present)
 
 I joined Administrate to lead engineering. I now lead product, engineering, support and implementation for the world's best training management system.
 
@@ -54,7 +54,7 @@ Designed and taught O'Reilly's live course "AI and the Coding Interview", helpin
 
 Provided limited independent advisory support relating to Homebrew and technical escalations.
 
-##### CTPO and Cofounder (2023 – 2025)
+##### CTPO, Cofounder and Board Member (2023 – 2025)
 
 As CTPO, set product direction, owned engineering execution and established company-wide processes.
 
