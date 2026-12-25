@@ -38,7 +38,7 @@ jobs:
 
       - name: Configure Git user
         if: steps.ruby.outputs.title != ''
-        uses: Homebrew/actions/git-user-config@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        uses: Homebrew/actions/git-user-config@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
         with:
           username: github-actions[bot]
 
@@ -60,7 +60,7 @@ jobs:
       - name: Get or open Ruby pull request
         id: pr
         # TODO: Pin a released Homebrew/actions commit and add its version tag.
-        uses: Homebrew/actions/get-or-create-pull-request@b5774e604ae5b43db5b6eb59a831cb604f1ce660
+        uses: Homebrew/actions/get-or-create-pull-request@0b16b605ebbe8881267b416ec353d8c56db035f2
         with:
           base: main
           head: ${{ env.PR_BRANCH }}
