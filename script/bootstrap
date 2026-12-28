@@ -1,8 +1,8 @@
 #!/bin/bash
 
 bundle_bootstrap() {
+  export HOMEBREW_NO_AUTO_UPDATE=1
   if [[ "${HOMEBREW_INSIDE_BUNDLE:-}" != "1" ]]; then
-    export HOMEBREW_NO_AUTO_UPDATE=1
     eval "$(brew bundle --check --install env)"
   fi
 

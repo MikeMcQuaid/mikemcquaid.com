@@ -203,7 +203,7 @@ class TranscriptGenerator
     end
 
     puts "transcripts: #{label}: generating transcript"
-    return changed unless generate_transcript(entry)
+    return changed unless generate_transcript(entry, transcript_cache_path, label)
 
     if transcript_cache_path.exist? && transcript_cache_path.size.positive?
       copy_transcript_to_data_dir(transcript_cache_path, transcript_id)
@@ -217,24 +217,17 @@ class TranscriptGenerator
     changed
   end
 
-  def generate_transcript(entry)
-    transcript_id = entry.fetch(:transcript_id)
-    source = entry.fetch(:source)
-    audio_path = source_audio_path(entry)
-    transcript_path = @audio_dir / "#{transcript_id}.yml"
-    label = entry[:label] || entry[:file]&.basename.to_s
-
+  def download_audio(source, audio_path, label)
     if audio_path.exist?
       puts "transcripts: #{label}: using cached audio"
+      true
     elsif source.fetch(:type) == :podcast
       puts "transcripts: #{label}: downloading podcast audio"
-      return false unless download_podcast_audio(source.fetch(:url), audio_path)
+      download_podcast_audio(source.fetch(:url), audio_path)
     else
       puts "transcripts: #{label}: downloading YouTube audio"
-      return false unless download_youtube_audio(source.fetch(:youtube_id), audio_path)
+      download_youtube_audio(source.fetch(:youtube_id), audio_path)
     end
-
-    run_whisper(audio_path, transcript_path, label)
   end
 
   def data_transcript_path(entry)
@@ -300,11 +293,25 @@ class TranscriptGenerator
     false
   end
 
-  def run_whisper(audio_path, output_path, label)
-    processed_audio_path = @audio_dir / "#{audio_path.basename(".*")}_processed.wav"
-    srt_cache_path = @audio_dir / "#{audio_path.basename(".*")}.srt"
+  def generate_transcript(entry, output_path, label)
+    audio_path = source_audio_path(entry)
+    processed_audio_path = audio_path.sub_ext("_processed.wav")
+    srt_cache_path = audio_path.sub_ext(".srt")
+
+    if srt_cache_path.exist?
+      puts "transcripts: #{label}: using cached SRT"
+      convert_srt_to_yaml(srt_cache_path, output_path)
+      return true
+    end
+
+    @transcript_tools_installed ||= system(
+      { "HOMEBREW_GENERATE_TRANSCRIPTS" => "1" }, "brew", "bundle", "install", "--no-upgrade"
+    )
+    return false unless @transcript_tools_installed
 
     unless processed_audio_path.exist?
+      return false unless download_audio(entry.fetch(:source), audio_path, label)
+
       ffmpeg_cmd = [
         "ffmpeg",
         "-i", audio_path.to_s,
@@ -320,12 +327,6 @@ class TranscriptGenerator
         warn "transcripts: #{label}: ffmpeg conversion failed: #{stderr}"
         return false
       end
-    end
-
-    if srt_cache_path.exist?
-      puts "transcripts: #{label}: using cached SRT"
-      convert_srt_to_yaml(srt_cache_path, output_path)
-      return true
     end
 
     model_path = download_whisper_model
