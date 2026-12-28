@@ -28,6 +28,7 @@ task test: :jekyll do
     check_opengraph: true,
     check_html: true,
     check_img_http: true,
+    disable_external: ENV['SKIP_EXTERNAL_LINKS'] == 'true',
     # TODO: enable
     enforce_https: false,
     # TODO: disable

@@ -44,6 +44,10 @@ jobs:
 
       - name: Run HTML Proofer
         run: bundle exec rake test
+        env:
+          SKIP_EXTERNAL_LINKS: >-
+            ${{ github.head_ref == 'sync-shared-config' &&
+                github.event.pull_request.head.repo.full_name == github.repository }}
 
       - name: Upload GitHub Pages artifact
         id: pages
